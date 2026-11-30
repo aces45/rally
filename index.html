@@ -77,7 +77,7 @@ const netH=x=>C.NET+(C.POST-C.NET)*clamp(Math.abs(x)/(C.DW/2+0.914),0,1);
 // ---------------------------------------------------------------- camera (behind the near baseline, looking down the court)
 const CAM={y:C.HALF+15, z:13.5, th:0.56, F:1, ox:0, oy:0};
 function raw(x,y,z){ const ry=y-CAM.y, rz=z-CAM.z, c=Math.cos(CAM.th), s=Math.sin(CAM.th);
-  const d=-ry*c-rz*s, up=-ry*s+rz*c; return [x/d, -up/d, d]; }
+  const d=Math.max(0.5,-ry*c-rz*s), up=-ry*s+rz*c; return [x/d, -up/d, d]; }   // (never divide by a point behind the camera)
 function fitCam(){
   const pts=[[-C.DW/2-0.8,C.HALF+3.6,0],[C.DW/2+0.8,C.HALF+3.6,0],[-C.DW/2-1,-C.HALF-2.6,0],[C.DW/2+1,-C.HALF-2.6,0],[0,-C.HALF-2.2,3.2],[0,C.HALF+3,2.4]].map(p=>raw(...p));
   let x0=1e9,x1=-1e9,y0=1e9,y1=-1e9; for(const p of pts){ x0=Math.min(x0,p[0]); x1=Math.max(x1,p[0]); y0=Math.min(y0,p[1]); y1=Math.max(y1,p[1]); }
@@ -403,7 +403,7 @@ function drawNet(){
   ctx.strokeStyle='#f4f6fb'; ctx.lineWidth=Math.max(2,top[N/2].s*0.06); ctx.beginPath(); top.forEach((p,i)=>i?ctx.lineTo(p.x,p.y):ctx.moveTo(p.x,p.y)); ctx.stroke();
   for(const sx of [-1,1]){ const a=P(sx*px,0,0), b=P(sx*px,0,C.POST); ctx.strokeStyle='#cfd6e2'; ctx.lineWidth=Math.max(3,a.s*0.09); ctx.beginPath(); ctx.moveTo(a.x,a.y); ctx.lineTo(b.x,b.y); ctx.stroke(); }
 }
-function drawShadow(x,y,rx,alpha){ const p=P(x,y,0); ctx.fillStyle='rgba(0,0,0,'+alpha+')'; ctx.beginPath(); ctx.ellipse(p.x,p.y,rx*p.s,rx*p.s*0.42,0,0,Math.PI*2); ctx.fill(); }
+function drawShadow(x,y,rx,alpha){ const p=P(x,y,0); if(!(p.s>0)) return; ctx.fillStyle='rgba(0,0,0,'+alpha+')'; ctx.beginPath(); ctx.ellipse(p.x,p.y,rx*p.s,rx*p.s*0.42,0,0,Math.PI*2); ctx.fill(); }
 function drawPlayer(p){
   const g=P(p.x,p.y,0), s=g.s, h=1.8*s, face=p.side; // far player faces us
   drawShadow(p.x,p.y,0.45,0.28);
